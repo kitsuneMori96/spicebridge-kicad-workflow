@@ -1,0 +1,12 @@
+* CE example 5: illustrative transistor for bias dependence
+Vcc s 0 12
+Rc s c 3k
+C2 c out 100u
+Rl out 0 3k
+Vin in 0 sin(0 100u 1k)
+C1 in x 100u
+Rb s b 500k
+Rw b x 65k
+Q1 c x 0 np
+.model np npn(bf=100 is=3.5e-15)
+.end

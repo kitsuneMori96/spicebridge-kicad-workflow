@@ -1,0 +1,8 @@
+* CE example 5: ideal linear transfer up to cutoff, calibrated to question 3
+Vcc s 0 12
+Rc s c 3k
+C2 c out 100u
+Rl out 0 3k
+Vin in 0 sin(0 1.414213562m 1k)
+Bt c 0 I=max(0,2m*(1+v(in)/1.414213562m))
+.end
