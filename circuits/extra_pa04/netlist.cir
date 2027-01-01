@@ -1,0 +1,30 @@
+* Supplement 4
+.options reltol=1e-5 method=gear
+.param rail=6
+* Wien bridge; R6 uses smooth amplitude compression (AGC).
+R3 ui s 15.9k
+C1 s w 10n
+R5 w 0 15.9k
+C2 w 0 10n
+R6 ui m R={10k*(2.2-0.008*min(50,v(ui)^2+(3*v(s)-2*v(ui))^2))}
+R7 m 0 10k
+X3 w m ui amp
+R1 ui p 10k
+R2 p uo 20k
+X1 p 0 uo cmp
+R4 uo n 10k
+C4 n ut 100n
+X2 0 n ut amp
+R8 n ut 200k
+* Input offset settles at power-on; no forced capacitor state.
+.subckt amp a b o
+Ba x 0 v=max(-12,min(12,1e5*(v(a,b)+50u*(1-exp(-time/1u)))) )
+Ra x o 0.05
+.ends
+* Finite comparator gain, output resistance and parasitic capacitance.
+.subckt cmp a b o
+Bc x 0 v=max(-rail,min(rail,1e5*v(a,b)))
+Rc x o 0.1
+Cc o 0 10n
+.ends
+.end

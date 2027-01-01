@@ -1,0 +1,17 @@
+* Supplement 3
+.options reltol=1e-5 method=gear
+* Class B: compensated junctions, unilateral transconductors with rail headroom.
+.param head=0
+V1 vp 0 12
+V3 ui 0 dc 0 sin(0 12 1k)
+V2 vn 0 -12
+X1 ui vp uo upper
+X2 ui vn uo lower
+R1 uo 0 8
+.subckt upper b c e
+Bu c e i=1e4*max(0,min(v(b,e),v(c,e)-head))
+.ends
+.subckt lower b c e
+Bl e c i=1e4*max(0,min(v(e,b),v(e,c)-head))
+.ends
+.end

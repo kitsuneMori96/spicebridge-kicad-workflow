@@ -1,0 +1,15 @@
+* Supplement 6
+.options reltol=1e-5 method=gear
+.param rail=12
+V1 ui 0 dc -10 pulse(-10 10 0 500u 500u 1p 1.000000001m)
+V2 ref 0 2
+R1 ui p 10k
+R2 p uo 20k
+X1 p ref uo cmp
+* Finite comparator gain, output resistance and parasitic capacitance.
+.subckt cmp a b o
+Bc x 0 v=max(-rail,min(rail,1e5*v(a,b)))
+Rc x o 0.1
+Cc o 0 10n
+.ends
+.end

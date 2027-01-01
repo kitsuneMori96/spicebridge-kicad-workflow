@@ -1,0 +1,21 @@
+* Supplement 8
+.options reltol=1e-5 method=gear
+.param rail=6
+R1 ut p 10k
+R2 p uo 20k
+X1 p 0 uo cmp
+R4 uo n 10k
+C4 n ut 100n
+X2 0 n ut amp
+* Input offset settles at power-on; no forced capacitor state.
+.subckt amp a b o
+Ba x 0 v=max(-12,min(12,1e5*(v(a,b)+50u*(1-exp(-time/1u)))) )
+Ra x o 0.05
+.ends
+* Finite comparator gain, output resistance and parasitic capacitance.
+.subckt cmp a b o
+Bc x 0 v=max(-rail,min(rail,1e5*(v(a,b)+100u*(1-exp(-time/1u)))))
+Rc x o 0.1
+Cc o 0 10n
+.ends
+.end
