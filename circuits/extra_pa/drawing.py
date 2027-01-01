@@ -26,9 +26,10 @@ def main(here, i):
         else:
             sch.label(name, *pt(x, y))
 
-    def ground(x, y, end):
-        wire((x, y), (x, end))
-        label("0", x, end)
+    returns = []
+
+    def ground(x, y):
+        returns.append((x, y))
 
     rows = {
         r[0]: r[1:]
@@ -45,6 +46,17 @@ def main(here, i):
         if typ == "X":
             if i <= 3:
                 lib = k.LIB["Device:Q_" + ("NPN" if ref == "X1" else "PNP") + "_BCE"]
+                if ref == "X2":
+                    # Emit the PNP emitter at the top, with the arrow pointing to the base.
+                    lib = lib.replace("(at 2.54 2.54 270)", "(at 2.54 -2.54 90)", 1)
+                    lib = lib.replace(
+                        '(at 2.54 -2.54 90) (length 2.54) (name "E"',
+                        '(at 2.54 2.54 270) (length 2.54) (name "E"',
+                    )
+                    lib = lib.replace(
+                        "(xy 2.286 1.524) (xy 1.778 -0.762) (xy 1.27 1.524)",
+                        "(xy 2.35 1.65) (xy 0.95 0.95) (xy 1.65 2.35)",
+                    )
                 for j, a in enumerate("BCE", 1):
                     lib = lib.replace(f'(number "{a}"', f'(number "{j}"')
                 lib = re.sub(
@@ -78,24 +90,27 @@ def main(here, i):
         add(ref, x, y + 9, value=val)
         wire((x, y), (x, y + 6))
         label(name, x, y)
-        ground(x, y + 12, y + 15)
+        ground(x, y + 12)
 
     if i <= 3:
-        source("V1", 38, 42, "vp", rows["V1"][-1] + "V")
+        add("V1", 38, 60, value=rows["V1"][-1] + "V")
+        wire((38, 57), (38, 42), (82, 42), (82, 50))
+        label("vp", 67, 42)
+        ground(38, 63)
         if i != 2:
-            source("V2", 38, 68, "vn", "-12V")
+            add("V2", 38, 96, 180, "-12V")
+            wire((38, 93), (38, 86))
+            dot(38, 86)
         source("V3", 60, 62, "ui", "SIN")
         add("X1", 80, 52, value="NPN")
-        add("X2", 84, 72, 180, "PNP")
+        add("X2", 80, 72, value="PNP")
         wire((60, 62), (71, 62), (71, 52), (78, 52))
-        wire((71, 62), (71, 81), (92, 81), (92, 72), (86, 72))
+        wire((71, 62), (71, 72), (78, 72))
         dot(71, 62)
-        wire((82, 50), (82, 42))
-        label("vp", 82, 42)
         wire((82, 54), (82, 70))
         dot(82, 62)
         if i == 2:
-            ground(82, 74, 77)
+            ground(82, 74)
             label("mid", 84, 62)
             add("C1", 103, 62, 90)
             wire((82, 62), (101, 62))
@@ -103,15 +118,15 @@ def main(here, i):
             add("R2", 95, 73)
             wire((95, 70), (95, 62))
             dot(95, 62)
-            ground(95, 76, 81)
+            ground(95, 76)
         else:
-            wire((82, 74), (82, 77))
-            label("vn", 82, 77)
+            wire((82, 74), (82, 104), (38, 104), (38, 99))
+            label("vn", 67, 104)
             wire((82, 62), (120, 62))
         label("uo", 113, 62)
         add("R1", 120, 73)
         wire((120, 62), (120, 70))
-        ground(120, 76, 81)
+        ground(120, 76)
     else:
         x = 123 if i == 4 else 82
         add("X1", x, 70, value="CMP")
@@ -124,7 +139,7 @@ def main(here, i):
         if i == 5:
             add("R1", x - 25, 68, 90)
             wire((x - 28, 68), (x - 33, 68))
-            ground(x - 33, 68, 73)
+            ground(x - 33, 68)
             wire((x - 22, 68), (x - 13, 68))
             source("V1", x - 19, 81, "ui", "TRI")
             wire((x - 19, 81), (x - 9, 81), (x - 9, 72), (x - 6, 72))
@@ -138,11 +153,11 @@ def main(here, i):
                 wire((x - 16, 83), (x - 9, 83), (x - 9, 72), (x - 6, 72))
             else:
                 wire((x - 6, 72), (x - 9, 72))
-                ground(x - 9, 72, 78)
+                ground(x - 9, 72)
                 if i == 8:
                     wire((x - 36, 68), (x - 36, 105), (x + 67, 105), (x + 67, 68))
                 else:
-                    label("ui", x - 36, 68)
+                    wire((77, 68), (x - 36, 68))
         if i in (4, 8):
             dot(x + 14, 70)
             add("R4", x + 24, 70, 90)
@@ -151,7 +166,7 @@ def main(here, i):
             wire((x + 27, 70), (x + 42, 70))
             dot(x + 35, 70)
             wire((x + 42, 66), (x + 39, 66), (x + 39, 59), (x + 30, 59))
-            ground(x + 30, 59, 61)
+            ground(x + 30, 59)
             add("C4", x + 48, 54, 90)
             wire((x + 35, 70), (x + 35, 54), (x + 46, 54))
             wire((x + 50, 54), (x + 62, 54), (x + 62, 68))
@@ -175,7 +190,7 @@ def main(here, i):
                 for a, b, r in [(22, 3, "R5"), (35, 2, "C2")]:
                     add(r, a, 78)
                     wire((a, 66), (a, 78 - b))
-                    ground(a, 78 + b, 86)
+                    ground(a, 78 + b)
                     dot(a, 66)
                 add("R6", 61, 89, 270, "AGC")
                 add("R7", 47, 98)
@@ -184,29 +199,35 @@ def main(here, i):
                 wire((64, 89), (77, 89), (77, 68))
                 dot(47, 89)
                 dot(77, 68)
-                ground(47, 101, 104)
+                ground(47, 101)
     if rows:
         raise ValueError(rows)
     if "--pins" in sys.argv:
         print(sch.pin_report())
         return
-    # Explicit reference for the ideal return shared by the implicit supplies.
-    k.LIB["power:PWR_FLAG"] = (
-        k.LIB["power:VCC"]
-        .replace("VCC", "PWR_FLAG")
-        .replace("power_in", "power_out")
-        .replace("(power)", "")
-        .replace(
-            "(pin_names (offset 0))", "(pin_numbers hide) (pin_names (offset 0) hide)"
-        )
-        .replace('0) hide (name "PWR_FLAG"', '0) (name "PWR_FLAG"')
-    )
-    fx, fy = {4: (98, 94), 5: (93, 88), 6: (94, 88), 7: (94, 88), 8: (115, 88)}.get(
-        i, (53, 48)
-    )
-    sch.power_port("power:PWR_FLAG", *pt(fx, fy))
-    ground(fx, fy, fy + 3)
+    # Common return bus. Unmarked crossings are isolated; only taps have dots.
+    bus = {4: 110, 5: 100, 6: 102, 7: 102, 8: 86}.get(i, 86)
+    returns.sort()
+    left, right = returns[0][0], returns[-1][0]
+    wire((left, bus), (right, bus))
+    for gx, gy in returns:
+        wire((gx, gy), (gx, bus))
+        if left < gx < right:
+            dot(gx, bus)
+    gx = {4: 89, 5: 56, 6: 56, 7: 56, 8: 96}.get(i, 109)
+    dot(gx, bus)
+    wire((gx, bus), (gx, bus + 3))
+    label("0", gx, bus + 3)
+    # This single ground reference also declares the ideal supply return to ERC.
+    k.LIB["power:GND"] = k.LIB["power:GND"].replace("pin power_in", "pin power_out")
     text = sch.emit()
+    # Keep the rotated negative source fields to the left of its body.
+    if i in (1, 3):
+        text = re.sub(
+            r'(property "(?:Reference|Value)" "(?:V2|-12V)" [^\n]+justify )right',
+            r"\1left",
+            text,
+        )
     for p in sch.parts.values():
         if p.comp_type != "X":
             continue
